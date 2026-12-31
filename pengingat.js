@@ -7,10 +7,12 @@ async function tampilkan() {
   try {
     const laci = await caches.open(LACI)
     const baca = async (nama, kosong) => ((await laci.match(nama)) ? (await laci.match(nama)).json() : kosong)
-    const terakhir = await baca('./pengingat-terakhir', 0)
+    const { at: terakhir = 0, isi = [] } = await baca('./pengingat-terakhir', {})
     const sekarang = Date.now()
     kini = (await baca('./pengingat-daftar', [])).filter((r) => r.at > terakhir && r.at > sekarang - TELAT && r.at <= sekarang + 30000)
-    if (kini.length) await laci.put('./pengingat-terakhir', new Response(JSON.stringify(Math.max(...kini.map((r) => r.at)))))
+    if (kini.length) await laci.put('./pengingat-terakhir', new Response(JSON.stringify({ at: Math.max(...kini.map((r) => r.at)), isi: kini })))
+    // Kiriman yang sama kadang datang dua kali. Notif tadi ditimpa dengan tag yang sama, bukan ditambah.
+    else if (terakhir > sekarang - TELAT) kini = isi
   } catch {
     // Tetap tampilkan pengingat umum di bawah.
   }
