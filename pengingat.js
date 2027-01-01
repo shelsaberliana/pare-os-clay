@@ -1,4 +1,5 @@
-// Dijalankan oleh service worker. Kiriman dari layanan kosong; isinya dibaca dari perangkat ini.
+// Dijalankan oleh service worker. Isi lengkapnya dibaca dari perangkat ini, termasuk kalau ada beberapa di waktu yang sama.
+// Kalau kode ini tidak sempat jalan, iPhone menampilkan sendiri isi yang ikut terkirim (lihat messagesFor di remind.ts).
 const LACI = 'pengingat'
 const TELAT = 6 * 60 * 60 * 1000
 
@@ -6,6 +7,7 @@ async function tampilkan() {
   let kini = []
   try {
     const laci = await caches.open(LACI)
+    await laci.put('./pengingat-tiba', new Response(String(Date.now())))
     const baca = async (nama, kosong) => ((await laci.match(nama)) ? (await laci.match(nama)).json() : kosong)
     const { at: terakhir = 0, isi = [] } = await baca('./pengingat-terakhir', {})
     const sekarang = Date.now()
